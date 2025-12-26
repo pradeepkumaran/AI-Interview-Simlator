@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Interview - AI Interview Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .interview-container {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: var(--spacing-lg);
+      min-height: calc(100vh - 200px);
+      padding: var(--spacing-xl) 0;
+    }
+    
+    @media (max-width: 1024px) {
+      .interview-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .feedback-panel {
+        order: -1;
+      }
+    }
+    
+    .interview-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-lg);
+    }
+    
+    .interviewer-section {
+      text-align: center;
+      padding: var(--spacing-lg);
+    }
+    
+    .question-card {
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .question-text {
+      font-size: 1.5rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+    
+    .timer-section {
+      text-align: center;
+      padding: var(--spacing-md);
+    }
+    
+    .answer-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+    }
+    
+    .answer-input-group {
+      display: flex;
+      gap: var(--spacing-sm);
+    }
+    
+    .record-button {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--accent-primary);
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+    
+    .record-button:hover {
+      background: var(--accent-light);
+      transform: scale(1.05);
+    }
+    
+    .record-button.recording {
+      background: var(--error);
+      border-color: var(--error);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--spacing-sm) var(--spacing-md);
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-md);
+    }
+    
+    .feedback-panel {
+      position: sticky;
+      top: 100px;
+      height: fit-content;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+    
+    .feedback-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .feedback-panel::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+    }
+    
+    .feedback-panel::-webkit-scrollbar-thumb {
+      background: var(--accent-primary);
+      border-radius: var(--radius-sm);
+    }
+    
+    .metric-card {
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .metric-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: var(--spacing-xs);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+    
+    .keyword-highlight {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-xs);
+      margin-top: var(--spacing-sm);
+    }
+    
+    .keyword {
+      padding: var(--spacing-xs) var(--spacing-sm);
+      background: var(--accent-light);
+      border: 1px solid var(--accent-primary);
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+    }
+    
+    /* Timer Bar Styles */
+    .timer-bar-container {
+      width: 100%;
+    }
+    
+    .timer-bar {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--success), var(--success));
+      border-radius: var(--radius-md);
+      transition: width 1s linear, background 0.3s ease;
+    }
+    
+    .timer-bar-fill.warning {
+      background: linear-gradient(90deg, var(--warning), var(--warning));
+    }
+    
+    .timer-bar-fill.danger {
+      background: linear-gradient(90deg, var(--error), var(--error));
+      animation: timer-pulse 1s ease-in-out infinite;
+    }
+    
+    @keyframes timer-pulse {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      }
+      50% {
+        opacity: 0.9;
+        box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+      }
+    }
+    
+    .timer.warning {
+      background: linear-gradient(135deg, var(--warning), var(--warning));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .timer.danger {
+      background: linear-gradient(135deg, var(--error), var(--error));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="index.html" class="logo" style="text-decoration: none;">AI Interview Simulator</a>
+        <div class="status-indicator">
+          <span class="status-dot listening"></span>
+          <span>Live</span>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container container-wide">
+      <!-- Progress Tracker -->
+      <div class="card" style="margin-bottom: var(--spacing-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-sm);">
+          <span style="font-weight: 600;">Question <span id="current-question">1</span> of <span id="total-questions">10</span></span>
+          <span style="color: var(--text-secondary); font-size: 0.875rem;" id="progress-percentage">10%</span>
+        </div>
+        <div class="progress-bar" style="height: 10px;">
+          <div class="progress-fill" id="progress-fill" style="width: 10%; transition: width 0.5s ease;"></div>
+        </div>
+      </div>
+
+      <div class="interview-container">
+        
+        <!-- Interview Main Section -->
+        <div class="interview-main">
+          
+          <!-- AI Interviewer Avatar -->
+          <div class="card interviewer-section animate-fade-in-up">
+            <div class="avatar avatar-medium" style="margin: 0 auto var(--spacing-md);">🤖</div>
+            <h3>AI Interviewer</h3>
+            <p style="color: var(--text-secondary);">Ask me anything or start answering when ready</p>
+          </div>
+
+          <!-- Question Card -->
+          <div class="card question-card animate-fade-in-up" style="animation-delay: 0.1s;">
+            <div class="status-indicator" style="margin-bottom: var(--spacing-md);">
+              <span class="status-dot thinking"></span>
+              <span>AI is asking...</span>
+            </div>
+            <div class="question-text">
+              "Tell me about yourself and why you're interested in this role as a Data Analyst. Walk me through your relevant experience and what motivates you in this field."
+            </div>
+          </div>
+
+          <!-- Timer -->
+          <div class="card timer-section animate-fade-in-up" style="animation-delay: 0.2s;">
+            <div style="color: var(--text-secondary); margin-bottom: var(--spacing-xs); font-size: 0.875rem;">Time Remaining</div>
+            <div class="timer" id="timer-display">01:00</div>
+            <div class="timer-bar-container" style="margin-top: var(--spacing-md);">
+              <div class="timer-bar" id="timer-bar">
+                <div class="timer-bar-fill" id="timer-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Answer Input Section -->
+          <div class="card answer-section animate-fade-in-up" style="animation-delay: 0.3s;">
+            <label for="answer-input" style="font-weight: 600; margin-bottom: var(--spacing-sm);">Your Answer</label>
+            <div class="answer-input-group">
+              <textarea 
+                id="answer-input" 
+                class="input input-large" 
+                placeholder="Type your answer here or use the voice recorder..."
+                rows="6"
+              ></textarea>
+              <button class="record-button" aria-label="Record voice answer">
+                🎤
+              </button>
+            </div>
+            <div class="status-bar" style="margin-top: var(--spacing-sm);">
+              <div class="status-indicator">
+                <span class="status-dot listening"></span>
+                <span>Listening</span>
+              </div>
+              <div style="color: var(--text-secondary); font-size: 0.875rem;">
+                Words: 0
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Real-Time Feedback Panel -->
+        <aside class="feedback-panel">
+          <div class="card card-large animate-slide-in">
+            <h3 style="margin-bottom: var(--spacing-lg); text-align: center;">Real-Time Feedback</h3>
+            
+            <!-- Confidence Meter -->
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>Confidence Level</span>
+                <span>75%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%;"></div>
+              </div>
+            </div>
+
+            <!-- Speaking Speed -->
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>Speaking Speed</span>
+                <span>Moderate</span>
+              </div>
+              <div class="meter">
+                <div class="meter-fill" style="width: 65%;"></div>
+              </div>
+            </div>
+
+            <!-- Stress Indicator -->
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>Stress Level</span>
+                <span>Low</span>
+              </div>
+              <div class="meter">
+                <div class="meter-fill" style="width: 25%; background: linear-gradient(90deg, var(--success), var(--info));"></div>
+              </div>
+            </div>
+
+            <!-- Keyword Highlights -->
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>Key Topics Mentioned</span>
+              </div>
+              <div class="keyword-highlight">
+                <span class="keyword">Experience</span>
+                <span class="keyword">Data Analysis</span>
+                <span class="keyword">SQL</span>
+                <span class="keyword">Problem Solving</span>
+              </div>
+            </div>
+
+            <!-- Tips Section -->
+            <div class="card" style="background: var(--accent-light); border-color: var(--accent-primary); margin-top: var(--spacing-md);">
+              <h4 style="font-size: 1rem; margin-bottom: var(--spacing-sm);">💡 Tip</h4>
+              <p style="font-size: 0.875rem; color: var(--text-primary); margin: 0;">
+                Try to be more specific about your technical skills and provide concrete examples from your experience.
+              </p>
+            </div>
+
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="text-center" style="margin-top: var(--spacing-xl); padding-bottom: var(--spacing-xl);">
+        <div style="display: flex; gap: var(--spacing-md); justify-content: center; flex-wrap: wrap;">
+          <button class="btn btn-secondary" id="next-button" disabled>Next Question</button>
+          <a href="summary.html" class="btn btn-primary">End Interview</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer style="padding: var(--spacing-lg); text-align: center; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.1);">
+    <p>&copy; 2024 AI Interview Simulator</p>
+  </footer>
+
+  <script>
+    // Interview Timer and Progress Tracker
+    
+    // Configuration
+    const QUESTION_TIME_SECONDS = 60; // 1 minute per question
+    const TOTAL_QUESTIONS = 10;
+    
+    // State
+    let currentQuestion = 1;
+    let timeRemaining = QUESTION_TIME_SECONDS;
+    let timerInterval = null;
+    let isTimerRunning = false;
+    
+    // DOM Elements
+    const timerDisplay = document.getElementById('timer-display');
+    const timerBarFill = document.getElementById('timer-bar-fill');
+    const currentQuestionSpan = document.getElementById('current-question');
+    const totalQuestionsSpan = document.getElementById('total-questions');
+    const progressFill = document.getElementById('progress-fill');
+    const progressPercentage = document.getElementById('progress-percentage');
+    const nextButton = document.getElementById('next-button');
+    const answerInput = document.getElementById('answer-input');
+    
+    // Questions data (mock)
+    const questions = [
+      "Tell me about yourself and why you're interested in this role as a Data Analyst.",
+      "Walk me through your relevant experience in data analysis.",
+      "Describe a challenging data project you worked on and how you solved it.",
+      "What tools and technologies are you most comfortable with?",
+      "How do you handle large datasets and ensure data quality?",
+      "Explain a time when you had to present complex data to non-technical stakeholders.",
+      "What's your experience with SQL and database management?",
+      "How do you stay updated with the latest trends in data analytics?",
+      "Describe your approach to identifying trends and patterns in data.",
+      "Where do you see yourself in the next 5 years in this field?"
+    ];
+    
+    // Initialize
+    function init() {
+      totalQuestionsSpan.textContent = TOTAL_QUESTIONS;
+      startTimer();
+      
+      // Enable next button when user types answer
+      answerInput.addEventListener('input', () => {
+        if (answerInput.value.trim().length > 0) {
+          nextButton.disabled = false;
+        } else if (timeRemaining === 0) {
+          nextButton.disabled = false;
+        } else {
+          nextButton.disabled = true;
+        }
+      });
+      
+      // Next button handler
+      nextButton.addEventListener('click', () => {
+        if (currentQuestion < TOTAL_QUESTIONS) {
+          moveToNextQuestion();
+        } else {
+          // End interview
+          window.location.href = 'summary.html';
+        }
+      });
+    }
+    
+    // Timer Functions
+    function startTimer() {
+      if (isTimerRunning) return;
+      
+      isTimerRunning = true;
+      timeRemaining = QUESTION_TIME_SECONDS;
+      updateTimerDisplay();
+      updateTimerBar();
+      updateTimerColor();
+      
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        updateTimerBar();
+        updateTimerColor();
+        
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          isTimerRunning = false;
+          timerBarFill.classList.add('danger');
+          
+          // Auto-advance after 2 seconds
+          setTimeout(() => {
+            if (currentQuestion < TOTAL_QUESTIONS) {
+              moveToNextQuestion();
+            } else {
+              window.location.href = 'summary.html';
+            }
+          }, 2000);
+        }
+      }, 1000);
+    }
+    
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+    
+    function updateTimerBar() {
+      const percentage = (timeRemaining / QUESTION_TIME_SECONDS) * 100;
+      timerBarFill.style.width = `${percentage}%`;
+    }
+    
+    function updateTimerColor() {
+      timerDisplay.classList.remove('warning', 'danger');
+      timerBarFill.classList.remove('warning', 'danger');
+      
+      if (timeRemaining <= 10) {
+        timerDisplay.classList.add('danger');
+        timerBarFill.classList.add('danger');
+      } else if (timeRemaining <= 30) {
+        timerDisplay.classList.add('warning');
+        timerBarFill.classList.add('warning');
+      }
+    }
+    
+    // Progress Functions
+    function updateProgress() {
+      const percentage = (currentQuestion / TOTAL_QUESTIONS) * 100;
+      progressFill.style.width = `${percentage}%`;
+      progressPercentage.textContent = `${Math.round(percentage)}%`;
+      currentQuestionSpan.textContent = currentQuestion;
+    }
+    
+    // Question Management
+    function moveToNextQuestion() {
+      currentQuestion++;
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      
+      // Reset timer
+      timerBarFill.classList.remove('warning', 'danger');
+      timerDisplay.classList.remove('warning', 'danger');
+      
+      // Update progress
+      updateProgress();
+      
+      // Clear answer input
+      answerInput.value = '';
+      nextButton.disabled = true;
+      
+      // Update question text (if you have question elements)
+      const questionTextEl = document.querySelector('.question-text');
+      if (questionTextEl && questions[currentQuestion - 1]) {
+        questionTextEl.textContent = `"${questions[currentQuestion - 1]}"`;
+      }
+      
+      // Start new timer
+      startTimer();
+    }
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
+

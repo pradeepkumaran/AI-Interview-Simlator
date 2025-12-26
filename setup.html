@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Setup - AI Interview Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+    }
+    
+    @media (max-width: 768px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .microphone-test {
+      padding: var(--spacing-xl);
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacing-md);
+    }
+    
+    .mic-button {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-glow);
+      transition: all 0.3s ease;
+    }
+    
+    .mic-button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.6);
+    }
+    
+    .mic-button.active {
+      animation: pulse 1s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="index.html" class="logo" style="text-decoration: none;">AI Interview Simulator</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <section class="container container-narrow" style="padding: var(--spacing-2xl) var(--spacing-md);">
+      
+      <!-- Page Title -->
+      <div class="text-center mb-xl animate-fade-in-up">
+        <h1>Interview Setup</h1>
+        <p style="font-size: 1.125rem; color: var(--text-secondary);">
+          Ensure your camera and microphone are working properly
+        </p>
+      </div>
+
+      <!-- Setup Grid -->
+      <div class="setup-grid">
+        
+        <!-- Webcam Preview -->
+        <div class="card animate-fade-in" style="animation-delay: 0.1s;">
+          <h3 style="text-align: center; margin-bottom: var(--spacing-md);">Camera Preview</h3>
+          <div class="webcam-preview"></div>
+        </div>
+        
+        <!-- Microphone Test -->
+        <div class="card animate-fade-in" style="animation-delay: 0.2s;">
+          <h3 style="text-align: center; margin-bottom: var(--spacing-md);">Microphone Test</h3>
+          <div class="microphone-test">
+            <button class="mic-button" aria-label="Test microphone">
+              🎤
+            </button>
+            <div class="waveform">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+            <p style="color: var(--text-secondary); text-align: center;">
+              Click the microphone to test audio input
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Setup Checklist -->
+      <div class="card card-large animate-fade-in-up" style="margin-bottom: var(--spacing-xl);">
+        <h2 style="margin-bottom: var(--spacing-lg);">Pre-Interview Checklist</h2>
+        <ul class="checklist">
+          <li class="checklist-item">
+            <div class="checkbox checked"></div>
+            <span>Camera connected and working</span>
+          </li>
+          <li class="checklist-item">
+            <div class="checkbox checked"></div>
+            <span>Microphone working properly</span>
+          </li>
+          <li class="checklist-item">
+            <div class="checkbox checked"></div>
+            <span>Quiet environment with minimal background noise</span>
+          </li>
+          <li class="checklist-item">
+            <div class="checkbox checked"></div>
+            <span>Good lighting for clear video</span>
+          </li>
+          <li class="checklist-item">
+            <div class="checkbox"></div>
+            <span>Stable internet connection</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Start Interview Button -->
+      <div class="text-center animate-fade-in-up">
+        <a href="interview.html" class="btn btn-primary btn-large" style="font-size: 1.25rem; padding: var(--spacing-md) var(--spacing-2xl);">
+          Start Interview
+        </a>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer style="padding: var(--spacing-lg); text-align: center; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.1);">
+    <p>&copy; 2024 AI Interview Simulator</p>
+  </footer>
+</body>
+</html>
+

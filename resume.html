@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Resume - AI Interview Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .upload-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    .resume-preview {
+      margin-top: var(--spacing-xl);
+      padding: var(--spacing-xl);
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .resume-info {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .resume-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    
+    .resume-details h3 {
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .timeline-container {
+      margin-top: var(--spacing-xl);
+    }
+    
+    .timeline-section {
+      margin-bottom: var(--spacing-xl);
+    }
+    
+    .timeline-section h3 {
+      margin-bottom: var(--spacing-md);
+      color: var(--accent-primary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="index.html" class="logo" style="text-decoration: none;">AI Interview Simulator</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <section class="container upload-container" style="padding: var(--spacing-2xl) var(--spacing-md);">
+      
+      <!-- Page Title -->
+      <div class="text-center mb-xl animate-fade-in-up">
+        <h1>Upload Your Resume</h1>
+        <p style="font-size: 1.125rem; color: var(--text-secondary);">
+          Help us tailor interview questions to your experience
+        </p>
+      </div>
+
+      <!-- Upload Zone -->
+      <div class="card card-large animate-fade-in-up" style="animation-delay: 0.1s;">
+        <div class="upload-zone">
+          <div class="upload-icon">📄</div>
+          <h3>Drag & Drop Your Resume</h3>
+          <p style="color: var(--text-secondary); text-align: center;">
+            Supported formats: PDF, DOC, DOCX (Max size: 5MB)
+          </p>
+          <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: var(--spacing-sm);">
+            or
+          </p>
+          <button class="btn btn-primary" style="margin-top: var(--spacing-sm);">
+            Browse Files
+          </button>
+        </div>
+      </div>
+
+      <!-- Resume Preview (Example) -->
+      <div class="resume-preview animate-fade-in-up" style="animation-delay: 0.2s;">
+        <h2 style="margin-bottom: var(--spacing-lg);">Resume Preview</h2>
+        
+        <!-- Basic Info -->
+        <div class="resume-info">
+          <div class="resume-avatar">👤</div>
+          <div class="resume-details">
+            <h3>John Doe</h3>
+            <p style="color: var(--text-secondary); margin-bottom: var(--spacing-xs);">
+              Data Analyst | 5 years experience
+            </p>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">
+              📧 john.doe@email.com | 📱 +1 (555) 123-4567
+            </p>
+          </div>
+        </div>
+
+        <!-- Skill Tags -->
+        <div style="margin-bottom: var(--spacing-lg);">
+          <h4 style="margin-bottom: var(--spacing-sm);">Skills</h4>
+          <div class="skill-tags">
+            <span class="skill-tag">SQL</span>
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">Tableau</span>
+            <span class="skill-tag">Power BI</span>
+            <span class="skill-tag">Excel</span>
+            <span class="skill-tag">Data Visualization</span>
+            <span class="skill-tag">Statistical Analysis</span>
+            <span class="skill-tag">Machine Learning</span>
+            <span class="skill-tag">R</span>
+            <span class="skill-tag">Pandas</span>
+            <span class="skill-tag">NumPy</span>
+            <span class="skill-tag">Git</span>
+          </div>
+        </div>
+
+        <!-- Experience Timeline -->
+        <div class="timeline-container">
+          <div class="timeline-section">
+            <h3>Experience</h3>
+            <div class="timeline">
+              <div class="timeline-item">
+                <h4 style="margin-bottom: var(--spacing-xs);">Senior Data Analyst</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: var(--spacing-xs);">
+                  Tech Corp Inc. | 2021 - Present
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.875rem;">
+                  Led data analysis projects, created dashboards, and provided insights to stakeholders.
+                </p>
+              </div>
+              
+              <div class="timeline-item">
+                <h4 style="margin-bottom: var(--spacing-xs);">Data Analyst</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: var(--spacing-xs);">
+                  Data Solutions Ltd. | 2019 - 2021
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.875rem;">
+                  Analyzed large datasets, created reports, and supported business decisions with data.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-section">
+            <h3>Education</h3>
+            <div class="timeline">
+              <div class="timeline-item">
+                <h4 style="margin-bottom: var(--spacing-xs);">Bachelor of Science in Statistics</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                  State University | 2015 - 2019
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interview Replay Timeline (Bonus Feature) -->
+        <div class="card" style="margin-top: var(--spacing-xl); background: var(--accent-light); border-color: var(--accent-primary);">
+          <h3 style="margin-bottom: var(--spacing-md);">📹 Interview Replay Timeline</h3>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                <strong>Question 1: Tell me about yourself</strong>
+                <span style="color: var(--text-secondary); font-size: 0.875rem;">02:15</span>
+              </div>
+              <p style="color: var(--text-muted); font-size: 0.875rem;">
+                Score: 85% | Good introduction with clear structure
+              </p>
+            </div>
+            
+            <div class="timeline-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                <strong>Question 2: Technical skills discussion</strong>
+                <span style="color: var(--text-secondary); font-size: 0.875rem;">08:32</span>
+              </div>
+              <p style="color: var(--text-muted); font-size: 0.875rem;">
+                Score: 82% | Strong technical knowledge demonstrated
+              </p>
+            </div>
+            
+            <div class="timeline-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                <strong>Question 3: Problem-solving scenario</strong>
+                <span style="color: var(--text-secondary); font-size: 0.875rem;">15:47</span>
+              </div>
+              <p style="color: var(--text-muted); font-size: 0.875rem;">
+                Score: 88% | Excellent problem-solving approach
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="text-center animate-fade-in-up" style="animation-delay: 0.3s; margin-top: var(--spacing-xl);">
+        <div style="display: flex; gap: var(--spacing-md); justify-content: center; flex-wrap: wrap;">
+          <a href="role-selection.html" class="btn btn-primary btn-large">
+            Start Interview with Resume
+          </a>
+          <a href="summary.html" class="btn btn-secondary btn-large">
+            View Previous Interview
+          </a>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer style="padding: var(--spacing-lg); text-align: center; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.1);">
+    <p>&copy; 2024 AI Interview Simulator</p>
+  </footer>
+</body>
+</html>
+

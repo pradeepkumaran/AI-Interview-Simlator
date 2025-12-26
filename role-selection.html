@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Select Role & Experience - AI Interview Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .role-card {
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .role-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s;
+    }
+    
+    .role-card:hover::before {
+      left: 100%;
+    }
+    
+    .role-card.selected {
+      border-color: var(--accent-primary);
+      box-shadow: var(--shadow-glow);
+      background: var(--accent-light);
+    }
+    
+    .role-icon {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-sm);
+    }
+    
+    .experience-slider-container {
+      padding: var(--spacing-lg);
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-lg);
+    }
+    
+    .slider-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      position: relative;
+      margin: var(--spacing-md) 0;
+      cursor: pointer;
+    }
+    
+    .slider-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: var(--radius-md);
+      width: 60%;
+      position: relative;
+    }
+    
+    .slider-handle {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      background: var(--text-primary);
+      border: 3px solid var(--accent-primary);
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    
+    .difficulty-levels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: var(--spacing-sm);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+    
+    .difficulty-indicator {
+      display: flex;
+      gap: var(--spacing-xs);
+      align-items: center;
+      margin-top: var(--spacing-md);
+    }
+    
+    .difficulty-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    
+    .difficulty-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success), var(--warning), var(--error));
+      border-radius: var(--radius-sm);
+      width: 40%;
+    }
+    
+    /* Search and Filter Styles */
+    .filter-btn {
+      padding: var(--spacing-xs) var(--spacing-md);
+      background: var(--bg-tertiary);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    
+    .filter-btn:hover {
+      background: var(--bg-glass-hover);
+      border-color: var(--accent-primary);
+    }
+    
+    .filter-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: white;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+    }
+    
+    /* Role Card Animation States */
+    .role-card {
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+      visibility: visible;
+    }
+    
+    .role-card.hidden {
+      opacity: 0;
+      transform: scale(0.9);
+      visibility: hidden;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    
+    .role-card.visible {
+      animation: fadeInScale 0.4s ease-out;
+    }
+    
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    /* SVG Icon Styles */
+    .role-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--spacing-sm);
+    }
+    
+    .role-svg-icon {
+      width: 48px;
+      height: 48px;
+      color: var(--accent-primary);
+      transition: all 0.3s ease;
+    }
+    
+    .role-card:hover .role-svg-icon {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.5));
+    }
+    
+    /* Highlight matching text */
+    .highlight {
+      background: var(--accent-light);
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="index.html" class="logo" style="text-decoration: none;">AI Interview Simulator</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <section class="container" style="padding: var(--spacing-2xl) var(--spacing-md);">
+      
+      <!-- Page Title -->
+      <div class="text-center mb-xl animate-fade-in-up">
+        <h1>Select Your Interview Role</h1>
+        <p style="font-size: 1.125rem; color: var(--text-secondary);">
+          Choose a role that matches your career goals
+        </p>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="card animate-fade-in-up" style="margin-bottom: var(--spacing-lg);">
+        <div style="position: relative;">
+          <input 
+            type="text" 
+            id="search-input" 
+            class="input" 
+            placeholder="Search roles by name or skills..."
+            style="padding-left: 3rem;"
+          />
+          <span style="position: absolute; left: var(--spacing-md); top: 50%; transform: translateY(-50%); font-size: 1.25rem;">🔍</span>
+          <button 
+            id="clear-search" 
+            style="position: absolute; right: var(--spacing-sm); top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.25rem; display: none;"
+            aria-label="Clear search"
+          >✕</button>
+        </div>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="card animate-fade-in-up" style="margin-bottom: var(--spacing-lg);">
+        <div style="display: flex; gap: var(--spacing-sm); flex-wrap: wrap; justify-content: center;">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="technical">Technical</button>
+          <button class="filter-btn" data-filter="non-technical">Non-Technical</button>
+          <button class="filter-btn" data-filter="student">Student</button>
+        </div>
+      </div>
+
+      <!-- Role Cards -->
+      <div class="grid grid-2" id="roles-container" style="margin-bottom: var(--spacing-xl);">
+        
+        <div class="card role-card" data-role="Frontend Developer" data-category="technical" data-skills="React Vue Angular HTML CSS JavaScript" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="4" x2="8" y2="18"></line>
+                <line x1="2" y1="8" x2="22" y2="8"></line>
+                <line x1="6" y1="12" x2="10" y2="12"></line>
+                <line x1="14" y1="12" x2="18" y2="12"></line>
+              </svg>
+            </div>
+            <h3 class="role-title">Frontend Developer</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              React, Vue, Angular, HTML/CSS, JavaScript
+            </p>
+          </div>
+        </div>
+        
+        <div class="card role-card" data-role="Backend Developer" data-category="technical" data-skills="Node.js Python Java Databases APIs" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                <circle cx="12" cy="12" r="1"></circle>
+              </svg>
+            </div>
+            <h3 class="role-title">Backend Developer</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Node.js, Python, Java, Databases, APIs
+            </p>
+          </div>
+        </div>
+        
+        <div class="card role-card" data-role="HR Interview" data-category="non-technical" data-skills="Behavioral Soft Skills Culture" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <h3 class="role-title">HR Interview</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Behavioral questions, soft skills, culture fit
+            </p>
+          </div>
+        </div>
+        
+        <div class="card role-card selected" data-role="Data Analyst" data-category="technical" data-skills="SQL Python Statistics Data Visualization" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+                <line x1="3" y1="20" x2="21" y2="20"></line>
+              </svg>
+            </div>
+            <h3 class="role-title">Data Analyst</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              SQL, Python, Statistics, Data Visualization
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Full Stack Developer" data-category="technical" data-skills="React Node.js MongoDB Express Full Stack" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <line x1="10" y1="10" x2="14" y2="10"></line>
+                <line x1="10" y1="14" x2="14" y2="14"></line>
+              </svg>
+            </div>
+            <h3 class="role-title">Full Stack Developer</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              React, Node.js, MongoDB, Express, Full Stack
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Mobile App Developer" data-category="technical" data-skills="iOS Android React Native Flutter" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                <rect x="7" y="5" width="10" height="10" rx="1"></rect>
+              </svg>
+            </div>
+            <h3 class="role-title">Mobile App Developer</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              iOS, Android, React Native, Flutter
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="UI/UX Designer" data-category="technical" data-skills="Design Figma Adobe XD User Experience" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                <path d="M16 8l-8 4"></path>
+              </svg>
+            </div>
+            <h3 class="role-title">UI/UX Designer</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Design, Figma, Adobe XD, User Experience
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="DevOps Engineer" data-category="technical" data-skills="Docker Kubernetes AWS CI/CD" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"></path>
+                <path d="M18 16h.01M18 20h.01M18 12h.01M18 8h.01"></path>
+              </svg>
+            </div>
+            <h3 class="role-title">DevOps Engineer</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Docker, Kubernetes, AWS, CI/CD
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Data Scientist" data-category="technical" data-skills="Machine Learning Python R Statistics" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6"></path>
+              </svg>
+            </div>
+            <h3 class="role-title">Data Scientist</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Machine Learning, Python, R, Statistics
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Software Tester" data-category="technical" data-skills="Testing QA Automation Bug Tracking" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <!-- Software Tester - Checklist/Bug -->
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                <circle cx="8" cy="16" r="1.5"></circle>
+                <path d="M8 16l2-2"></path>
+              </svg>
+            </div>
+            <h3 class="role-title">Software Tester</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Testing, QA, Automation, Bug Tracking
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Machine Learning Engineer" data-category="technical" data-skills="ML AI Neural Networks Python TensorFlow" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <!-- Machine Learning Engineer - Neural Network -->
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="2"></circle>
+                <circle cx="8" cy="14" r="2"></circle>
+                <circle cx="16" cy="14" r="2"></circle>
+                <circle cx="12" cy="20" r="2"></circle>
+                <line x1="12" y1="10" x2="9" y2="14"></line>
+                <line x1="12" y1="10" x2="15" y2="14"></line>
+                <line x1="9" y1="14" x2="12" y2="18"></line>
+                <line x1="15" y1="14" x2="12" y2="18"></line>
+              </svg>
+            </div>
+            <h3 class="role-title">Machine Learning Engineer</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              ML, AI, Neural Networks, Python, TensorFlow
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Cybersecurity Analyst" data-category="technical" data-skills="Security Penetration Testing Network Security" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <!-- Cybersecurity Analyst - Shield + Lock -->
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <rect x="8" y="11" width="8" height="6" rx="1"></rect>
+                <circle cx="12" cy="14" r="1"></circle>
+              </svg>
+            </div>
+            <h3 class="role-title">Cybersecurity Analyst</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Security, Penetration Testing, Network Security
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Blockchain Developer" data-category="technical" data-skills="Blockchain Solidity Ethereum Smart Contracts" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <!-- Blockchain Developer - Chain Blocks -->
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <line x1="10" y1="10" x2="14" y2="10"></line>
+                <line x1="10" y1="14" x2="14" y2="14"></line>
+                <line x1="10" y1="6" x2="14" y2="6"></line>
+                <line x1="10" y1="18" x2="14" y2="18"></line>
+              </svg>
+            </div>
+            <h3 class="role-title">Blockchain Developer</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Blockchain, Solidity, Ethereum, Smart Contracts
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Product Manager" data-category="non-technical" data-skills="Product Strategy Roadmap Agile" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <!-- Product Manager - Target/Roadmap -->
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+                <path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path>
+              </svg>
+            </div>
+            <h3 class="role-title">Product Manager</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Product Strategy, Roadmap, Agile
+            </p>
+          </div>
+        </div>
+
+        <div class="card role-card" data-role="Fresher / Intern" data-category="student" data-skills="Entry Level Internship Learning" tabindex="0">
+          <div class="text-center">
+            <div class="role-icon">
+              <!-- Fresher/Intern - Graduation Cap -->
+              <svg class="role-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                <circle cx="12" cy="8" r="1"></circle>
+              </svg>
+            </div>
+            <h3 class="role-title">Fresher / Intern</h3>
+            <p class="role-description" style="color: var(--text-secondary);">
+              Entry Level, Internship, Learning
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Results Message -->
+      <div id="no-results" class="card text-center" style="display: none; margin-bottom: var(--spacing-xl);">
+        <h3 style="margin-bottom: var(--spacing-sm);">No roles found</h3>
+        <p style="color: var(--text-secondary);">
+          Try adjusting your search or filter criteria
+        </p>
+      </div>
+
+      <!-- Experience Level Section -->
+      <div class="card card-large animate-fade-in-up" style="margin-bottom: var(--spacing-xl);">
+        <h2 style="text-align: center; margin-bottom: var(--spacing-lg);">Experience Level</h2>
+        
+        <div class="experience-slider-container">
+          <div class="slider-track">
+            <div class="slider-fill">
+              <div class="slider-handle"></div>
+            </div>
+          </div>
+          
+          <div class="difficulty-levels">
+            <span>Entry Level</span>
+            <span>Mid Level</span>
+            <span>Senior Level</span>
+            <span>Expert</span>
+          </div>
+        </div>
+
+        <!-- Difficulty Indicator -->
+        <div class="difficulty-indicator">
+          <span style="color: var(--text-secondary); margin-right: var(--spacing-sm);">Difficulty:</span>
+          <div class="difficulty-bar">
+            <div class="difficulty-fill"></div>
+          </div>
+          <span style="color: var(--text-secondary); margin-left: var(--spacing-sm);">Medium</span>
+        </div>
+      </div>
+
+      <!-- Continue Button -->
+      <div class="text-center animate-fade-in-up">
+        <a href="setup.html" class="btn btn-primary btn-large">
+          Continue to Setup
+        </a>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer style="padding: var(--spacing-lg); text-align: center; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.1);">
+    <p>&copy; 2024 AI Interview Simulator</p>
+  </footer>
+
+  <script>
+    // Search and Filter System
+    
+    // DOM Elements
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const roleCards = document.querySelectorAll('.role-card');
+    const rolesContainer = document.getElementById('roles-container');
+    const noResultsMessage = document.getElementById('no-results');
+    
+    // State
+    let currentFilter = 'all';
+    let searchTerm = '';
+    
+    // Initialize
+    function init() {
+      // Search input handler
+      searchInput.addEventListener('input', (e) => {
+        searchTerm = e.target.value.toLowerCase().trim();
+        clearSearchBtn.style.display = searchTerm ? 'block' : 'none';
+        filterRoles();
+      });
+      
+      // Clear search handler
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchTerm = '';
+        clearSearchBtn.style.display = 'none';
+        filterRoles();
+      });
+      
+      // Filter button handlers
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          filterRoles();
+        });
+      });
+      
+      // Role card selection handler
+      roleCards.forEach(card => {
+        card.addEventListener('click', () => {
+          roleCards.forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+        });
+      });
+    }
+    
+    // Filter and search roles
+    function filterRoles() {
+      let visibleCount = 0;
+      
+      roleCards.forEach(card => {
+        const roleName = card.dataset.role.toLowerCase();
+        const skills = card.dataset.skills.toLowerCase();
+        const category = card.dataset.category;
+        
+        // Check filter match
+        const matchesFilter = currentFilter === 'all' || category === currentFilter;
+        
+        // Check search match
+        const matchesSearch = !searchTerm || 
+          roleName.includes(searchTerm) || 
+          skills.includes(searchTerm);
+        
+        // Show/hide card
+        if (matchesFilter && matchesSearch) {
+          card.classList.remove('hidden');
+          card.classList.add('visible');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+          card.classList.remove('visible');
+        }
+      });
+      
+      // Show/hide no results message
+      if (visibleCount === 0) {
+        noResultsMessage.style.display = 'block';
+      } else {
+        noResultsMessage.style.display = 'none';
+      }
+    }
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
+
